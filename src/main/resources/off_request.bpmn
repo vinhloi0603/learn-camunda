@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:camunda="http://camunda.org/schema/1.0/bpmn" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1jxfybk" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.43.1" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:process id="Process_15f7hyt" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_1rwrqo8</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Activity_OffRequest" name="OffRequest" camunda:class="com.example.demo_camunda.delegate.off_request.CreateOffRequestDelegate">
+      <bpmn:incoming>Flow_1rwrqo8</bpmn:incoming>
+      <bpmn:outgoing>Flow_0sv7uyx</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1rwrqo8" sourceRef="StartEvent_1" targetRef="Activity_OffRequest" />
+    <bpmn:userTask id="Activity_HrApproval" name="HrApproval">
+      <bpmn:incoming>Flow_0sv7uyx</bpmn:incoming>
+      <bpmn:outgoing>Flow_1v64f3z</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0sv7uyx" sourceRef="Activity_OffRequest" targetRef="Activity_HrApproval" />
+    <bpmn:exclusiveGateway id="Gateway_0s5atbl">
+      <bpmn:incoming>Flow_1v64f3z</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ipirbu</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0p8z7ws</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1v64f3z" sourceRef="Activity_HrApproval" targetRef="Gateway_0s5atbl" />
+    <bpmn:userTask id="Activity_AdminApproval" name="AdminApproval" >
+      <bpmn:incoming>Flow_1b9q5h4</bpmn:incoming>
+      <bpmn:outgoing>Flow_1mhofqg</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_0ipirbu" sourceRef="Gateway_0s5atbl" targetRef="Activity_16hkbqd">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${approved == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Activity_Approve" name="APPROVE" camunda:class="com.example.demo_camunda.delegate.off_request.ApproveDelegate">
+      <bpmn:incoming>Flow_1975f9n</bpmn:incoming>
+      <bpmn:outgoing>Flow_1kx6488</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_0brs7kz">
+      <bpmn:incoming>Flow_1mhofqg</bpmn:incoming>
+      <bpmn:outgoing>Flow_1975f9n</bpmn:outgoing>
+      <bpmn:outgoing>Flow_07i2nac</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1mhofqg" sourceRef="Activity_AdminApproval" targetRef="Gateway_0brs7kz" />
+    <bpmn:sequenceFlow id="Flow_1975f9n" sourceRef="Gateway_0brs7kz" targetRef="Activity_Approve">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${adminApproved == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Activity_Reject" name="REJECT" camunda:class="com.example.demo_camunda.delegate.off_request.RejectDelegate">
+      <bpmn:incoming>Flow_0p8z7ws</bpmn:incoming>
+      <bpmn:incoming>Flow_07i2nac</bpmn:incoming>
+      <bpmn:outgoing>Flow_00l4jvf</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Event_158v9qc">
+      <bpmn:incoming>Flow_00l4jvf</bpmn:incoming>
+      <bpmn:incoming>Flow_1kx6488</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0p8z7ws" sourceRef="Gateway_0s5atbl" targetRef="Activity_Reject">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${approved == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_00l4jvf" sourceRef="Activity_Reject" targetRef="Event_158v9qc" />
+    <bpmn:sequenceFlow id="Flow_1kx6488" sourceRef="Activity_Approve" targetRef="Event_158v9qc" />
+    <bpmn:sequenceFlow id="Flow_07i2nac" sourceRef="Gateway_0brs7kz" targetRef="Activity_Reject">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${adminApproved == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Activity_16hkbqd" name="Assign Admin" camunda:class="com.example.demo_camunda.delegate.off_request.AssignAdminDelegate">
+      <bpmn:incoming>Flow_0ipirbu</bpmn:incoming>
+      <bpmn:outgoing>Flow_1b9q5h4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_1b9q5h4" sourceRef="Activity_16hkbqd" targetRef="Activity_AdminApproval" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_15f7hyt">
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="212" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0adnky4_di" bpmnElement="Activity_OffRequest">
+        <dc:Bounds x="250" y="190" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0oy8t3l_di" bpmnElement="Activity_HrApproval">
+        <dc:Bounds x="380" y="190" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0s5atbl_di" bpmnElement="Gateway_0s5atbl" isMarkerVisible="true">
+        <dc:Bounds x="505" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_074lls7_di" bpmnElement="Activity_Approve">
+        <dc:Bounds x="780" y="190" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0brs7kz_di" bpmnElement="Gateway_0brs7kz" isMarkerVisible="true">
+        <dc:Bounds x="705" y="205" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_158v9qc_di" bpmnElement="Event_158v9qc">
+        <dc:Bounds x="952" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_16hkbqd_di" bpmnElement="Activity_16hkbqd">
+        <dc:Bounds x="510" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0q48nxn_di" bpmnElement="Activity_AdminApproval">
+        <dc:Bounds x="680" y="80" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1vz6nxm_di" bpmnElement="Activity_Reject">
+        <dc:Bounds x="710" y="340" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1rwrqo8_di" bpmnElement="Flow_1rwrqo8">
+        <di:waypoint x="218" y="230" />
+        <di:waypoint x="250" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0sv7uyx_di" bpmnElement="Flow_0sv7uyx">
+        <di:waypoint x="350" y="230" />
+        <di:waypoint x="380" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1v64f3z_di" bpmnElement="Flow_1v64f3z">
+        <di:waypoint x="480" y="230" />
+        <di:waypoint x="505" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ipirbu_di" bpmnElement="Flow_0ipirbu">
+        <di:waypoint x="530" y="205" />
+        <di:waypoint x="530" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1mhofqg_di" bpmnElement="Flow_1mhofqg">
+        <di:waypoint x="730" y="160" />
+        <di:waypoint x="730" y="205" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1975f9n_di" bpmnElement="Flow_1975f9n">
+        <di:waypoint x="755" y="230" />
+        <di:waypoint x="780" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0p8z7ws_di" bpmnElement="Flow_0p8z7ws">
+        <di:waypoint x="530" y="255" />
+        <di:waypoint x="530" y="380" />
+        <di:waypoint x="710" y="380" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00l4jvf_di" bpmnElement="Flow_00l4jvf">
+        <di:waypoint x="810" y="380" />
+        <di:waypoint x="916" y="380" />
+        <di:waypoint x="916" y="280" />
+        <di:waypoint x="952" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1kx6488_di" bpmnElement="Flow_1kx6488">
+        <di:waypoint x="880" y="230" />
+        <di:waypoint x="916" y="230" />
+        <di:waypoint x="916" y="280" />
+        <di:waypoint x="952" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07i2nac_di" bpmnElement="Flow_07i2nac">
+        <di:waypoint x="730" y="255" />
+        <di:waypoint x="730" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1b9q5h4_di" bpmnElement="Flow_1b9q5h4">
+        <di:waypoint x="610" y="120" />
+        <di:waypoint x="680" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

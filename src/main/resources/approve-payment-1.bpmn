@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:camunda="http://camunda.org/schema/1.0/bpmn"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+                  id="Definitions_1j1omqi" targetNamespace="http://bpmn.io/schema/bpmn"
+                  exporter="Camunda Modeler" exporterVersion="5.43.1"
+                  modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.24.0">
+  <bpmn:process id="Process_1qw8qwp" isExecutable="true" camunda:historyTimeToLive="180">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_1x0pgux</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="ApproveTask" name="Approve payment" camunda:candidateGroups="manager">
+      <bpmn:extensionElements>
+        <camunda:inputOutput>
+          <camunda:inputParameter name="Input_2rjt19v" />
+        </camunda:inputOutput>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1x0pgux</bpmn:incoming>
+      <bpmn:outgoing>Flow_00rihkz</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Approved?">
+      <bpmn:incoming>Flow_00rihkz</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ujycnt</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18wgkfi</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="PayTask" name="Pay" camunda:class="com.example.demo_camunda.delegate.PayDelegate">
+<!--      <bpmn:extensionElements>-->
+<!--        <camunda:inputOutput>-->
+<!--          <camunda:inputParameter name="Input_0jipb8n" />-->
+<!--          <camunda:outputParameter name="Output_30s1r7v" />-->
+<!--        </camunda:inputOutput>-->
+<!--        <camunda:executionListener class="" event="start" />-->
+<!--      </bpmn:extensionElements>-->
+      <bpmn:incoming>Flow_18wgkfi</bpmn:incoming>
+      <bpmn:outgoing>Flow_1pkmii6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Rejected">
+      <bpmn:incoming>Flow_0ujycnt</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_Approved">
+      <bpmn:incoming>Flow_1pkmii6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1x0pgux" sourceRef="StartEvent_1" targetRef="ApproveTask" />
+    <bpmn:sequenceFlow id="Flow_00rihkz" sourceRef="ApproveTask" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_0ujycnt" sourceRef="Gateway_Approved" targetRef="EndEvent_Rejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${approved == false}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_18wgkfi" sourceRef="Gateway_Approved" targetRef="PayTask">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${approved == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1pkmii6" sourceRef="PayTask" targetRef="EndEvent_Approved" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1qw8qwp">
+      <bpmndi:BPMNShape id="BPMNShape_05tqqo7" bpmnElement="ApproveTask">
+        <dc:Bounds x="290" y="90" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_03q2raz" bpmnElement="EndEvent_Rejected">
+        <dc:Bounds x="502" y="232" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1hi62cg" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <dc:Bounds x="495" y="105" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="493" y="81" width="53" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1wdqg22" bpmnElement="PayTask">
+        <dc:Bounds x="600" y="90" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="BPMNShape_1mhw5qk" bpmnElement="EndEvent_Approved">
+        <dc:Bounds x="782" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_1_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="182" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1x0pgux_di" bpmnElement="Flow_1x0pgux">
+        <di:waypoint x="218" y="130" />
+        <di:waypoint x="290" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00rihkz_di" bpmnElement="Flow_00rihkz">
+        <di:waypoint x="430" y="130" />
+        <di:waypoint x="495" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ujycnt_di" bpmnElement="Flow_0ujycnt">
+        <di:waypoint x="520" y="155" />
+        <di:waypoint x="520" y="232" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18wgkfi_di" bpmnElement="Flow_18wgkfi">
+        <di:waypoint x="545" y="130" />
+        <di:waypoint x="600" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1pkmii6_di" bpmnElement="Flow_1pkmii6">
+        <di:waypoint x="720" y="130" />
+        <di:waypoint x="782" y="130" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
